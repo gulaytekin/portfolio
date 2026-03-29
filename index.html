@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karanlık Portfolyo | Kayıp Kayıtlar</title>
+    <style>
+        :root {
+            --bg-color: #030303;
+            --accent-color: #5a0404; /* Kan kırmızısı */
+            --accent-glow: #ff0000; /* Daha parlak kırmızı */
+            --text-color: #b0b0b0;
+            --title-font: 'Georgia', serif;
+            --main-font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --inventory-border: #333;
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            cursor: url('https://cur.cursors-4u.net/games/gam-4/gam373.cur'), auto;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--main-font);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- YÜKLENME EKRANI (PRELOADER) --- */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 9999;
+            transition: opacity 1.5s ease, visibility 1.5s;
+        }
+
+        .blood-drop {
+            width: 30px; height: 30px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            animation: drip 1.5s infinite;
+        }
+
+        @keyframes drip {
+            0% { transform: translateY(-200px) scale(1); opacity: 0; }
+            40% { opacity: 1; transform: translateY(0) scale(1); }
+            50% { transform: translateY(15px) scale(1.1); }
+            80% { transform: translateY(200px) scale(1); opacity: 0; }
+            100% { transform: translateY(200px) scale(0); opacity: 0; }
+        }
+
+        /* --- ARKA PLAN EFEKTLERİ --- */
+        /* Statik Karıncalanma Overlay */
+        .static-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://www.transparenttextures.com/patterns/black-linen-2.png'); /* Daha agresif statik doku */
+            opacity: 0.1; pointer-events: none; z-index: 10;
+        }
+
+        .fog {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://www.transparenttextures.com/patterns/asfalt-dark.png');
+            opacity: 0.1; pointer-events: none; z-index: 1;
+        }
+
+        .vignette {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, transparent 10%, rgba(0,0,0,0.95) 90%);
+            z-index: 2; pointer-events: none;
+            transition: background 0.1s;
+        }
+
+        /* --- SAĞLIK DURUMU BAR (Fine/Caution/Danger) --- */
+        #health-status {
+            position: fixed; top: 20px; right: 20px;
+            font-family: var(--title-font);
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            color: #00ff00; /* Fine: Yeşil */
+            text-transform: uppercase;
+            z-index: 15;
+            transition: color 0.5s;
+        }
+
+        /* --- ANA İÇERİK --- */
+        .container {
+            position: relative; z-index: 3;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 80px 30px;
+            opacity: 0;
+            transition: opacity 2s ease-in;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 150px;
+            position: relative;
+        }
+
+        .profile-area {
+            position: relative; display: inline-block;
+            margin-bottom: 40px;
+        }
+
+        .profile-photo {
+            width: 170px; height: 170px;
+            border-radius: 50%;
+            border: 3px solid #222;
+            background-image: url('https://preview.redd.it/e-e-v0-m3083n35e9yc1.jpeg?auto=webp&s=a4b5689ac22a3e0f803c58206d958564a5113d09');
+            background-size: cover; background-position: center;
+            filter: grayscale(100%) contrast(120%) brightness(70%);
+            transition: filter 0.5s, border-color 0.5s;
+        }
+
+        .profile-area:hover .profile-photo {
+            filter: grayscale(10%) contrast(110%) brightness(100%);
+            border-color: var(--accent-color);
+        }
+
+        h1 {
+            font-family: var(--title-font);
+            font-size: 4.5rem;
+            letter-spacing: 15px;
+            color: #fff;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        /* Agresif Glitch Efekti */
+        .glitch {
+            position: relative;
+        }
+        
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-color);
+        }
+
+        .glitch::before {
+            left: 3px;
+            text-shadow: -2px 0 var(--accent-glow);
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 2s infinite linear alternate-reverse; /* Daha hızlı */
+        }
+
+        .glitch::after {
+            left: -3px;
+            text-shadow: -2px 0 #fff;
+            clip: rect(85px, 450px, 140px, 0);
+            animation: glitch-anim 1s infinite linear alternate-reverse; /* Daha hızlı */
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(10px, 9999px, 9px, 0); }
+            5% { clip: rect(80px, 9999px, 85px, 0); }
+            /* ... (Kısaltıldı) ... */
+            100% { clip: rect(60px, 9999px, 62px, 0); }
+        }
+
+        /* --- SEKSİYON BAŞLIKLARI --- */
+        section h2 {
+            font-family: var(--title-font);
+            font-size: 2rem;
+            color: #eee;
+            margin-bottom: 50px;
+            border-bottom: 3px solid #1a1a1a;
+            padding-bottom: 15px;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+        }
+
+        /* --- PROJELER KISMI (VAKALAR) --- */
+        .projects-section {
+            margin-top: 100px;
+        }
+
+        .project-card {
+            background: rgba(10, 10, 10, 0.8);
+            border: 1px solid #222;
+            margin-bottom: 40px;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .project-card:hover {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 20px rgba(90, 4, 4, 0.4);
+            transform: translateY(-5px);
+        }
+
+        .project-header {
+            padding: 30px;
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer;
+        }
+
+        .project-header h3 {
+            font-family: var(--title-font);
+            font-size: 1.8rem;
+            color: #ccc;
+            transition: color 0.3s;
+        }
+
+        .project-card:hover .project-header h3 {
+            color: #fff;
+        }
+
+        .arrow {
+            width: 30px; height: 30px;
+            fill: #555;
+            transition: transform 0.4s ease, fill 0.4s;
+        }
+
+        .project-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.8s ease-out; /* Daha akıcı */
+            background: rgba(8, 8, 8, 0.95);
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .project-content.active {
+            max-height: 1400px;
+        }
+
+        .project-image {
+            flex: 1; min-width: 350px; height: 350px;
+            background-size: cover; background-position: center;
+            filter: grayscale(100%) contrast(130%) brightness(60%);
+            transition: filter 0.6s ease;
+        }
+
+        .project-card:hover .project-image {
+            filter: grayscale(30%) contrast(110%) brightness(80%);
+        }
+
+        .project-details {
+            flex: 1.2; padding: 40px;
+            min-width: 350px;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+
+        .tech-tags {
+            margin-top: 20px;
+            display: flex; flex-wrap: wrap; gap: 10px;
+        }
+
+        .tag {
+            font-size: 0.8rem; padding: 5px 10px;
+            background: #1a1a1a; border: 1px solid #333;
+            color: #888; border-radius: 3px;
+        }
+
+        /* --- ENVANTER (YETENEKLER) GRID'İ (RE Temalı) --- */
+        .skills-section {
+            margin-top: 120px;
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); /* 4 Sütunlu Grid */
+            gap: 10px;
+            background: #000;
+            border: 2px solid var(--inventory-border);
+            padding: 10px;
+        }
+
+        .inventory-item {
+            position: relative;
+            background: #0a0a0a;
+            border: 1px solid var(--inventory-border);
+            padding: 25px;
+            text-align: center;
+            transition: 0.4s;
+            overflow: hidden;
+        }
+
+        .inventory-item:hover {
+            background: rgba(90, 4, 4, 0.2); /* Hafif kırmızı parıltı */
+            border-color: var(--accent-color);
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.2);
+        }
+
+        .inventory-item::before {
+            content: '';
+            position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,0,0,0.1), transparent);
+            transition: 0.4s;
+        }
+
+        .inventory-item:hover::before {
+            left: 100%;
+        }
+
+        .skill-icon {
+            font-size: 2.5rem; margin-bottom: 15px;
+            color: #444; transition: color 0.4s;
+        }
+        
+        .inventory-item:hover .skill-icon {
+            color: var(--accent-color);
+        }
+
+        .inventory-item h3 {
+            font-size: 1.1rem; color: #888; letter-spacing: 1px;
+        }
+
+        .inventory-item p {
+            font-size: 0.75rem; color: #555;
+        }
+
+        /* --- İLETİŞİM / CV BUTONLARI --- */
+        .cv-section {
+            text-align: center; margin-top: 150px;
+            padding: 60px;
+            background: rgba(10,10,10,0.6);
+            border: 2px solid #1a1a1a;
+        }
+
+        .btn {
+            padding: 22px 60px;
+            background: transparent;
+            border: 2px solid var(--accent-color);
+            color: var(--accent-color);
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: 0.5s;
+            display: inline-block;
+            position: relative; overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,0,0,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            background: var(--accent-color);
+            color: #fff;
+            box-shadow: 0 0 35px var(--accent-glow);
+        }
+
+        .flicker {
+            animation: flicker 4s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 18%, 22%, 26%, 30%, 53%, 57%, 100% { opacity: 1; }
+            19%, 21%, 23%, 25%, 54%, 56% { opacity: 0.3; }
+        }
+
+        /* Atmosfer Fotoğrafı Bölümü (Gönderdiğin Orijinal Görsel) */
+        .atmos-image {
+            width: 100%; height: 350px;
+            background-image: url('https://image_0.png');
+            background-size: cover; background-position: center;
+            filter: grayscale(100%) brightness(40%);
+            margin-top: 120px; margin-bottom: 120px;
+            border: 2px solid #1a1a1a;
+            transition: filter 1s;
+        }
+        
+        .atmos-image:hover {
+            filter: grayscale(40%) brightness(70%);
+            border-color: #333;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="static-overlay"></div>
+
+    <div id="loader">
+        <div class="blood-drop"></div>
+        <p style="margin-top: 30px; letter-spacing: 8px; font-size: 1rem; color: #555;">KAYITLAR OKUNUYOR...</p>
+    </div>
+
+    <div id="health-status">STATUS: FINE</div>
+
+    <audio id="ambience" loop>
+        <source src="https://www.soundjay.com/nature/sounds/wind-hissing-01.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="heartbeat" loop>
+        <source src="https://www.soundjay.com/human/sounds/heartbeat-01a.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="fog"></div>
+    <div class="vignette" id="vignette"></div>
+
+    <div class="container" id="main-content">
+        <header>
+            <div class="profile-area">
+                <div class="profile-photo"></div>
+            </div>
+            <h1 class="glitch" data-text="ADINIZ SOYADINIZ">ADINIZ SOYADINIZ</h1>
+            <p class="flicker" style="letter-spacing: 4px; color: #777;">Yazılım Geliştirici | Tehdit Analisti | Karanlık Sanatlar</p>
+        </header>
+
+        <div class="atmos-image"></div>
+
+        <section class="skills-section">
+            <h2>ENVANTER (YETENEKLER)</h2>
+            <div class="inventory-grid">
+                <div class="inventory-item">
+                    <div class="skill-icon">&#128187;</div>
+                    <h3>HTML5</h3>
+                    <p>Yüksek Kritik</p>
+                </div>
+                <div class="inventory-item">
+                    <div class="skill-icon">&#128187;</div>
+                    <h3>CSS3/JS</h3>
+                    <p>Orta Tehdit</p>
+                </div>
+                <div class="inventory-item">
+                    <div class="skill-icon">&#128187;</div>
+                    <h3>React</h3>
+                    <p>Stabil</p>
+                </div>
+                <div class="inventory-item">
+                    <div class="skill-icon">&#128187;</div>
+                    <h3>UI/UX</h3>
+                    <p>Tasarım</p>
+                </div>
+                <div class="inventory-item">
+                    <div class="skill-icon">&#128203;</div>
+                    <h3>Node.js</h3>
+                    <p>Aktif Veri</p>
+                </div>
+                <div class="inventory-item">
+                    <div class="skill-icon">&#128203;</div>
+                    <h3>Python</h3>
+                    <p>Analiz</p>
+                </div>
+                <div class="inventory-item">
+                    <div class="skill-icon">&#128203;</div>
+                    <h3>PHP</h3>
+                    <p>Eski Kayıt</p>
+                </div>
+                <div class="inventory-item">
+                    <div class="skill-icon">&#128203;</div>
+                    <h3>MySQL</h3>
+                    <p>Arşiv</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="projects-section">
+            <h2>KAYITLI VAKALAR (PROJELER)</h2>
+
+            <div class="project-card">
+                <div class="project-header" onclick="toggleProject(this)">
+                    <h3>Karanlık Arayüz Tasarımı</h3>
+                    <svg class="arrow" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
+                </div>
+                <div class="project-content">
+                    <div class="project-image" style="background-image: url('https://images.unsplash.com/photo-1579751626657-72bc17010498?q=80&w=2070&auto=format&fit=crop');"></div>
+                    <div class="project-details">
+                        <p>Resident Evil serisindeki tekinsiz mekan tasarımlarından esinlenerek hazırlanmış, kullanıcıyı derin bir atmosferin içine çeken interaktif bir web portfolyo deneyimidir.</p>
+                        <div class="tech-tags">
+                            <span class="tag">HTML/CSS</span>
+                            <span class="tag">JS</span>
+                            <span class="tag">Animation</span>
+                        </div>
+                        <br>
+                        <a href="#" class="btn" style="padding: 12px 30px; font-size: 0.85rem;">Vaka Dosyasını Aç</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <div class="project-header" onclick="toggleProject(this)">
+                    <h3>Gölge Algoritması (Veri Analizi)</h3>
+                    <svg class="arrow" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
+                </div>
+                <div class="project-content">
+                    <div class="project-image" style="background-image: url('https://images.unsplash.com/photo-1527335431698-1e4a11f7c520?q=80&w=2069&auto=format&fit=crop');"></div>
+                    <div class="project-details">
+                        <p>Büyük veri setleri üzerinde sessizce çalışan, anormallik tespiti yapan bir backend otomasyon sistemidir. Veri akışını "gölge" gibi takip eder.</p>
+                        <div class="tech-tags">
+                            <span class="tag">Python</span>
+                            <span class="tag">AI</span>
+                            <span class="tag">NoSQL</span>
+                        </div>
+                        <br>
+                        <a href="#" class="btn" style="padding: 12px 30px; font-size: 0.85rem;">Teknik Detaylar</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <div class="project-header" onclick="toggleProject(this)">
+                    <h3>Kayıp Arşiv Paneli</h3>
+                    <svg class="arrow" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
+                </div>
+                <div class="project-content">
+                    <div class="project-image" style="background-image: url('https://images.unsplash.com/photo-1598075308668-3d191a6d4d14?q=80&w=2069&auto=format&fit=crop');"></div>
+                    <div class="project-details">
+                        <p>Eski dosyaların ve verilerin güvenli bir şekilde saklandığı ve yönetildiği, React ile geliştirilmiş modern ama gizemli bir yönetim panelidir.</p>
+                        <div class="tech-tags">
+                            <span class="tag">React</span>
+                            <span class="tag">MongoDB</span>
+                            <span class="tag">UI/UX</span>
+                        </div>
+                        <br>
+                        <a href="#" class="btn" style="padding: 12px 30px; font-size: 0.85rem;">Paneli İncele</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cv-section">
+            <p style="margin-bottom: 30px; font-style: italic; color: #aaa;">"Hayatta kalmak sadece başlangıçtı. Gerçekler, karanlıkta saklıdır."</p>
+            <a href="#" class="btn" id="cv-btn">Kayıt Dosyasını İndir (CV)</a>
+        </section>
+
+        <footer style="margin-top: 150px; text-align: center; font-size: 0.85rem; opacity: 0.4; letter-spacing: 3px;">
+            &copy; 2026 - Gizli Arşivler | Konum: Koridor #B312
+        </footer>
+    </div>
+
+    <script>
+        // Yüklenme ekranı ve sesler
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            const content = document.getElementById('main-content');
+            const ambience = document.getElementById('ambience');
+            const heartbeat = document.getElementById('heartbeat');
+
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                loader.style.visibility = 'hidden';
+                content.style.opacity = '1';
+                
+                // Sayfaya ilk tıklamada sesleri başlat
+                document.body.addEventListener('click', () => {
+                    if (ambience.paused) {
+                        ambience.volume = 0.2; // Hafif rüzgar
+                        ambience.play();
+                    }
+                    if (heartbeat.paused) {
+                        heartbeat.volume = 0.1; // Çok hafif nabız
+                        heartbeat.play();
+                    }
+                }, { once: true });
+
+            }, 3000); // 3 saniye bekleme
+        });
+
+        // Sağlık Durumu ve Nabız Kontrolü (Scrolla Bağlı)
+        const healthStatus = document.getElementById('health-status');
+        const heartbeat = document.getElementById('heartbeat');
+
+        window.addEventListener('scroll', () => {
+            const scrollPercent = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+
+            if (scrollPercent < 33) {
+                healthStatus.innerText = "STATUS: FINE";
+                healthStatus.style.color = "#00ff00"; // Yeşil
+                if (heartbeat.playbackRate !== 1) heartbeat.playbackRate = 1;
+                if (heartbeat.volume !== 0.1) heartbeat.volume = 0.1;
+            } else if (scrollPercent >= 33 && scrollPercent < 66) {
+                healthStatus.innerText = "STATUS: CAUTION";
+                healthStatus.style.color = "#ffff00"; // Sarı
+                if (heartbeat.playbackRate !== 1.3) heartbeat.playbackRate = 1.3; // Hafif hızlan
+                if (heartbeat.volume !== 0.15) heartbeat.volume = 0.15; // Hafif ses artışı
+            } else {
+                healthStatus.innerText = "STATUS: DANGER";
+                healthStatus.style.color = "#ff0000"; // Kırmızı
+                if (heartbeat.playbackRate !== 1.8) heartbeat.playbackRate = 1.8; // Daha hızlan
+                if (heartbeat.volume !== 0.25) heartbeat.volume = 0.25; // Daha yüksek ses
+            }
+        });
+
+        // Proje detaylarını aç/kapat
+        function toggleProject(header) {
+            const content = header.nextElementSibling;
+            const arrow = header.querySelector('.arrow');
+            
+            document.querySelectorAll('.project-content').forEach(pc => {
+                if(pc !== content && pc.classList.contains('active')) {
+                    pc.classList.remove('active');
+                    pc.previousElementSibling.querySelector('.arrow').style.transform = 'rotate(0deg)';
+                    pc.previousElementSibling.querySelector('.arrow').style.fill = '#555';
+                }
+            });
+
+            content.classList.toggle('active');
+            
+            if(content.classList.contains('active')) {
+                arrow.style.transform = 'rotate(180deg)';
+                arrow.style.fill = '#5a0404'; // Kırmızı ok
+            } else {
+                arrow.style.transform = 'rotate(0deg)';
+                arrow.style.fill = '#555';
+            }
+        }
+
+        // Fare hareketine göre dinamik vinyet (fener)
+        const vignette = document.getElementById('vignette');
+        document.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth) * 100;
+            const y = (e.clientY / window.innerHeight) * 100;
+            vignette.style.background = `radial-gradient(circle at ${x}% ${y}%, transparent 15%, rgba(0,0,0,0.96) 85%)`;
+        });
+    </script>
+</body>
+</html>
